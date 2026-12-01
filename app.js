@@ -37,14 +37,17 @@
     if (apiReady) createPlayer(id);
   }
   function loadApi() {
-    if (window.YT && window.YT.Player) { apiReady = true; if (pendingVideo) createPlayer(pendingVideo); return; }
+    if (window.YT && window.YT.Player) { apiReady = true; return; }
     if (document.getElementById("youtube-iframe-api")) return;
     const script = document.createElement("script");
     script.id = "youtube-iframe-api"; script.src = "https://www.youtube.com/iframe_api";
     script.onerror = () => showPlayerError("YouTube's player could not be loaded. Check your internet connection, then try again.");
     document.head.appendChild(script);
   }
-  window.onYouTubeIframeAPIReady = () => { apiReady = true; if (pendingVideo) createPlayer(pendingVideo); };
+  window.onYouTubeIframeAPIReady = () => {
+    apiReady = true;
+    if (pendingVideo) createPlayer(pendingVideo);
+  };
   function createPlayer(id) {
     pendingVideo = null;
     if (player && player.destroy) player.destroy();
