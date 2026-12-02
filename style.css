@@ -38,3 +38,9 @@ button{font:inherit;cursor:pointer}.url-row button,.change-video{border:0;border
   .hud { top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); }
   .settings { right: max(18px, env(safe-area-inset-right)); }
 }
+
+
+.adblock-help{margin:24px auto 0;max-width:500px}
+.adblock-link{display:inline-block;color:#d7eadf;text-decoration:none;font-size:12px;font-weight:700;border:1px solid #a7c9b566;border-radius:999px;padding:11px 16px;transition:background .15s,border-color .15s}
+.adblock-link:hover{background:#ffffff12;border-color:#a7c9b5}
+.adblock-help .fineprint{margin-top:12px;line-height:1.6}
