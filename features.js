@@ -41,7 +41,8 @@
     set(({ "clock-timezone":"timezone","clock-font":"font","clock-glow":"glow","clock-opacity":"opacity" })[el.id], el.value);
     applyClockStyle(); advancedTick();
   }));
-  tz.value = saved.timezone || "local"; applyClockStyle(); advancedTick(); setInterval(advancedTick, 500);
+  window.NatureClockAdvancedTick = advancedTick;
+  tz.value = saved.timezone || "local"; applyClockStyle(); advancedTick();
 
   // Day/night appearance, automatic by local time.
   const theme = $("theme-mode"); theme.value = saved.theme || "auto";
