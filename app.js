@@ -155,6 +155,7 @@
     };
     $("time").textContent = new Intl.DateTimeFormat(undefined, options).format(now);
     $("date").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(now).toUpperCase();
+    if (typeof window.NatureClockAdvancedTick === "function") window.NatureClockAdvancedTick();
   }
   function closeSettings() { $("settings").classList.add("hidden"); }
   form.addEventListener("submit", e => { e.preventDefault(); start(urlInput.value); });
