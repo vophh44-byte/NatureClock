@@ -41,6 +41,7 @@
         </div>
         <div id="hud" class="hud">
           <button id="settings-toggle" class="hud-btn" type="button" aria-label="Open settings" title="Settings">⚙</button>
+          <button id="extras-toggle" class="hud-btn" type="button" aria-label="Open nature features" title="Nature features">✦</button>
           <button id="fullscreen-toggle" class="hud-btn" type="button" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
           <button id="exit" class="hud-btn" type="button" aria-label="Exit video" title="Exit">×</button>
         </div>
@@ -62,9 +63,29 @@
           <label class="check"><input id="show-seconds" type="checkbox" checked> Show seconds</label>
           <button id="change-video" class="change-video" type="button">Change video</button>
         </aside>
+
+        <aside id="extras" class="extras hidden" aria-label="NatureClock features">
+          <div class="settings-head"><strong>NatureClock features</strong><button id="close-extras" type="button" aria-label="Close features">×</button></div>
+          <section class="feature-section"><h3>Nature video library</h3><p class="feature-note">Choose a scene to find videos, then paste its link into NatureClock.</p><div class="library-grid">
+            <button data-search="4K forest ambience nature sounds">🌲 Forest</button><button data-search="4K ocean waves ambience">🌊 Ocean</button><button data-search="4K waterfall ambience">💧 Waterfall</button><button data-search="4K rain window ambience">🌧 Rain</button><button data-search="4K mountain nature ambience">🏔 Mountains</button><button data-search="4K birds wildlife ambience">🐦 Wildlife</button>
+          </div></section>
+          <section class="feature-section"><h3>Nature sounds</h3><div class="sound-row"><select id="soundscape" aria-label="Nature sound"><option value="rain">Gentle rain</option><option value="ocean">Ocean waves</option><option value="wind">Forest wind</option></select><button id="sound-toggle" class="feature-action" type="button">Play sound</button></div><label class="feature-label">Volume <input id="sound-volume" type="range" min="0" max="100" value="28"></label><p id="sound-status" class="feature-note" aria-live="polite">Sound is off.</p></section>
+          <section class="feature-section"><h3>Advanced clock</h3>
+            <label class="feature-label">Timezone <select id="clock-timezone"><option value="local">Device local time</option><option value="UTC">UTC</option><option value="Asia/Kolkata">India (Kolkata)</option><option value="Europe/London">London</option><option value="America/New_York">New York</option><option value="Asia/Tokyo">Tokyo</option><option value="Australia/Sydney">Sydney</option></select></label>
+            <label class="feature-label">Font <select id="clock-font"><option value="system">Clean</option><option value="serif">Elegant serif</option><option value="mono">Monospace</option></select></label>
+            <label class="feature-label">Glow <input id="clock-glow" type="range" min="0" max="40" value="22"></label>
+            <label class="feature-label">Opacity <input id="clock-opacity" type="range" min="25" max="100" value="100"></label>
+          </section>
+          <section class="feature-section"><h3>Day & night theme</h3><select id="theme-mode" class="wide-select"><option value="auto">Automatic (sunrise/sunset hours)</option><option value="day">Day theme</option><option value="night">Night theme</option></select></section>
+          <section class="feature-section"><h3>Focus mode</h3><div class="focus-presets"><button data-minutes="25">25 min</button><button data-minutes="45">45 min</button><button data-minutes="60">60 min</button></div><div id="focus-display" class="focus-display">25:00</div><div class="focus-controls"><button id="focus-start" class="feature-action" type="button">Start</button><button id="focus-reset" type="button">Reset</button></div><p id="focus-status" class="feature-note" aria-live="polite">Ready when you are.</p></section>
+          <section class="feature-section"><h3>Custom background</h3><label class="upload-label" for="custom-background">Choose an image</label><input id="custom-background" type="file" accept="image/*"><button id="clear-background" type="button" class="feature-secondary">Remove custom background</button><p class="feature-note">Your image stays in this browser session and is not uploaded.</p></section>
+          <section class="feature-section"><h3>Local weather</h3><button id="weather-load" type="button" class="feature-action">Show my local weather</button><div id="weather-result" class="weather-result" aria-live="polite">Weather is off until you request it.</div></section>
+          <p class="feature-note future-note">More features are on the way. Your ideas help shape NatureClock.</p>
+        </aside>
       </div>
     </section>
   </main>
   <script src="./app.js"></script>
+  <script src="./features.js"></script>
 </body>
 </html>
