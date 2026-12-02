@@ -27,3 +27,14 @@ button{font:inherit;cursor:pointer}.url-row button,.change-video{border:0;border
 .settings .check{display:flex;align-items:center;gap:10px}.settings .check input{accent-color:#a7c9b5}
 .change-video{width:100%;padding:12px;margin-top:12px}
 @media(max-width:600px){.url-row{flex-direction:column}.url-row button{padding:14px}.clock{max-width:92vw}.time{font-size:min(var(--clock-size,64px),13vw)}.date{letter-spacing:.13em}}
+
+/* Touch screens have no hover state, so keep the essential controls reachable. */
+@media (hover: none), (pointer: coarse) {
+  .hud { opacity: 1; }
+  .hud-btn { width: 42px; height: 42px; }
+}
+/* Respect device safe areas when controls sit near screen edges. */
+@supports (padding: max(0px)) {
+  .hud { top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); }
+  .settings { right: max(18px, env(safe-area-inset-right)); }
+}
