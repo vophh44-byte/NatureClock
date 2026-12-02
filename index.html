@@ -16,20 +16,21 @@
         <h1>Nature<span>Clock</span></h1>
         <p class="intro">Your favourite long-form nature video. A live clock. Nothing else.</p>
         <form id="video-form">
-          <label for="youtube-url">YouTube video link</label>
+          <label for="youtube-url">Video link</label>
           <div class="url-row">
-            <input id="youtube-url" type="url" placeholder="Paste a YouTube link…" autocomplete="url" required>
+            <input id="youtube-url" type="url" placeholder="Paste a YouTube or direct video link…" autocomplete="url" required>
             <button type="submit">Play <span aria-hidden="true">↗</span></button>
           </div>
           <p id="error" class="error" role="alert"></p>
         </form>
-        <p class="fineprint">Playback depends on the video owner's embed settings and YouTube availability.</p>
+        <p class="fineprint">Direct MP4, WebM and browser-supported HLS links play without YouTube ads. YouTube playback remains subject to YouTube ads and embed restrictions.</p>
       </div>
     </section>
 
     <section id="theatre" class="theatre hidden" aria-label="Fullscreen nature video">
       <div id="player-wrap" class="player-wrap">
         <div id="player"></div>
+        <video id="direct-video" class="direct-video hidden" playsinline preload="metadata" controls></video>
         <div id="player-error" class="player-error hidden" role="alert"></div>
         <div id="clock" class="clock pos-center" aria-live="off">
           <div id="time" class="time">00:00:00</div>
