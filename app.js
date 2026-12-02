@@ -3,8 +3,41 @@
   const setup = $("setup"), theatre = $("theatre"), form = $("video-form");
   const urlInput = $("youtube-url"), error = $("error"), clock = $("clock");
   const playerError = $("player-error");
-  let player = null, apiReady = false, pendingVideo = null, format = "24";
+  const STORAGE_KEY = "natureclock-settings";
+  let player = null, apiReady = !!(window.YT && window.YT.Player), pendingVideo = null, format = "24";
 
+  const defaults = {
+    position: "pos-center", format: "24", size: 64, colour: "#ffffff",
+    showDate: true, showSeconds: true
+  };
+  function readSettings() {
+    try { return { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; }
+    catch (_) { return { ...defaults }; }
+  }
+  function saveSettings() {
+    const settings = {
+      position: $("position").value, format: $("format").value,
+      size: Number($("size").value), colour: $("colour").value,
+      showDate: $("show-date").checked, showSeconds: $("show-seconds").checked
+    };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (_) {}
+  }
+  function applySettings() {
+    const s = readSettings();
+    const positions = ["pos-center","pos-top-left","pos-top-right","pos-bottom-left","pos-bottom-right"];
+    $("position").value = positions.includes(s.position) ? s.position : defaults.position;
+    $("format").value = s.format === "12" ? "12" : "24";
+    $("size").value = Math.max(28, Math.min(110, Number(s.size) || defaults.size));
+    $("colour").value = /^#[0-9a-f]{6}$/i.test(s.colour) ? s.colour : defaults.colour;
+    $("show-date").checked = s.showDate !== false;
+    $("show-seconds").checked = s.showSeconds !== false;
+    format = $("format").value;
+    clock.className = "clock " + $("position").value;
+    clock.style.setProperty("--clock-size", $("size").value + "px");
+    clock.style.color = $("colour").value;
+    $("date").hidden = !$("show-date").checked;
+    tick();
+  }
   function videoId(value) {
     try {
       const u = new URL(value.trim());
@@ -29,7 +62,7 @@
     }
     error.textContent = "";
     playerError.classList.add("hidden");
-    localStorage.setItem("natureclock-video", raw);
+    try { localStorage.setItem("natureclock-video", raw.trim()); } catch (_) {}
     pendingVideo = id;
     setup.classList.add("hidden");
     theatre.classList.remove("hidden");
@@ -40,8 +73,9 @@
     if (window.YT && window.YT.Player) { apiReady = true; return; }
     if (document.getElementById("youtube-iframe-api")) return;
     const script = document.createElement("script");
-    script.id = "youtube-iframe-api"; script.src = "https://www.youtube.com/iframe_api";
-    script.onerror = () => showPlayerError("YouTube's player could not be loaded. Check your internet connection, then try again.");
+    script.id = "youtube-iframe-api";
+    script.src = "https://www.youtube.com/iframe_api";
+    script.onerror = () => showPlayerError("YouTube's player could not be loaded. Check your connection, then try again.");
     document.head.appendChild(script);
   }
   window.onYouTubeIframeAPIReady = () => {
@@ -58,7 +92,7 @@
     player = new YT.Player("player", {
       videoId: id,
       host: "https://www.youtube-nocookie.com",
-      playerVars: {autoplay:1,controls:0,rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,disablekb:1,fs:0},
+      playerVars: { autoplay: 1, controls: 0, rel: 0, modestbranding: 1, iv_load_policy: 3, playsinline: 1, disablekb: 1, fs: 0 },
       events: {
         onReady: (event) => { playerError.classList.add("hidden"); event.target.playVideo(); },
         onError: (event) => {
@@ -76,34 +110,46 @@
   }
   function tick() {
     const now = new Date();
-    const options = {hour:"2-digit",minute:"2-digit",...( $("show-seconds").checked ? {second:"2-digit"} : {} ),hour12:format === "12"};
+    const options = {
+      hour: "2-digit", minute: "2-digit",
+      ...($("show-seconds").checked ? { second: "2-digit" } : {}),
+      hour12: format === "12"
+    };
     $("time").textContent = new Intl.DateTimeFormat(undefined, options).format(now);
-    $("date").textContent = new Intl.DateTimeFormat(undefined,{weekday:"long",month:"long",day:"numeric"}).format(now).toUpperCase();
+    $("date").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(now).toUpperCase();
   }
+  function closeSettings() { $("settings").classList.add("hidden"); }
   form.addEventListener("submit", e => { e.preventDefault(); start(urlInput.value); });
   $("settings-toggle").addEventListener("click", () => $("settings").classList.toggle("hidden"));
-  $("close-settings").addEventListener("click", () => $("settings").classList.add("hidden"));
-  $("position").addEventListener("change", e => { clock.className = "clock " + e.target.value; });
-  $("format").addEventListener("change", e => { format = e.target.value; tick(); });
-  $("size").addEventListener("input", e => clock.style.setProperty("--clock-size", e.target.value + "px"));
-  $("colour").addEventListener("input", e => clock.style.color = e.target.value);
-  $("show-date").addEventListener("change", e => $("date").hidden = !e.target.checked);
-  $("show-seconds").addEventListener("change", tick);
+  $("close-settings").addEventListener("click", closeSettings);
+  $("position").addEventListener("change", e => { clock.className = "clock " + e.target.value; saveSettings(); });
+  $("format").addEventListener("change", e => { format = e.target.value; tick(); saveSettings(); });
+  $("size").addEventListener("input", e => { clock.style.setProperty("--clock-size", e.target.value + "px"); saveSettings(); });
+  $("colour").addEventListener("input", e => { clock.style.color = e.target.value; saveSettings(); });
+  $("show-date").addEventListener("change", e => { $("date").hidden = !e.target.checked; saveSettings(); });
+  $("show-seconds").addEventListener("change", () => { tick(); saveSettings(); });
   $("fullscreen-toggle").addEventListener("click", () => {
-    if (!document.fullscreenElement) $("player-wrap").requestFullscreen?.();
+    if (!document.fullscreenElement) $("player-wrap").requestFullscreen?.().catch(() => {});
     else document.exitFullscreen?.();
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const active = !!document.fullscreenElement;
+    $("fullscreen-toggle").setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+    $("fullscreen-toggle").title = active ? "Exit fullscreen" : "Fullscreen";
   });
   $("exit").addEventListener("click", () => {
     if (player && player.pauseVideo) player.pauseVideo();
-    theatre.classList.add("hidden"); setup.classList.remove("hidden");
+    theatre.classList.add("hidden");
+    setup.classList.remove("hidden");
+    closeSettings();
     if (document.fullscreenElement) document.exitFullscreen?.();
   });
   $("change-video").addEventListener("click", () => $("exit").click());
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") $("settings").classList.add("hidden");
-    if (e.key.toLowerCase() === "f" && !theatre.classList.contains("hidden")) $("fullscreen-toggle").click();
+    if (e.key === "Escape") closeSettings();
+    if (e.key.toLowerCase() === "f" && !theatre.classList.contains("hidden") && !e.target.matches("input,select,textarea,button")) $("fullscreen-toggle").click();
   });
-  const saved = localStorage.getItem("natureclock-video");
-  if (saved) urlInput.value = saved;
-  tick(); setInterval(tick, 250);
+  try { const saved = localStorage.getItem("natureclock-video"); if (saved) urlInput.value = saved; } catch (_) {}
+  applySettings();
+  setInterval(tick, 250);
 })();
