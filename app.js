@@ -2,7 +2,7 @@
   const $ = (id) => document.getElementById(id);
   const setup = $("setup"), theatre = $("theatre"), form = $("video-form");
   const urlInput = $("youtube-url"), error = $("error"), clock = $("clock");
-  const playerError = $("player-error");
+  const playerError = $("player-error"), directVideo = $("direct-video");
   const STORAGE_KEY = "natureclock-settings";
   let player = null, apiReady = !!(window.YT && window.YT.Player), pendingVideo = null, format = "24";
 
@@ -54,18 +54,56 @@
     playerError.textContent = message;
     playerError.classList.remove("hidden");
   }
+  function directVideoUrl(value) {
+    try {
+      const u = new URL(value.trim());
+      if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+      return /\.(mp4|webm|og[gv]|m3u8)$/i.test(u.pathname) ? u : null;
+    } catch (_) { return null; }
+  }
+  function startDirectVideo(url) {
+    if (player && player.destroy) { player.destroy(); player = null; }
+    pendingVideo = null;
+    $("player").classList.add("hidden");
+    directVideo.classList.remove("hidden");
+    directVideo.pause();
+    directVideo.removeAttribute("src");
+    directVideo.load();
+    const isHls = /\.m3u8$/i.test(url.pathname);
+    if (isHls && !directVideo.canPlayType("application/vnd.apple.mpegurl")) {
+      showPlayerError("This browser cannot play this HLS stream natively. Try a direct MP4 or WebM link, or open the stream in a browser with HLS support.");
+      return;
+    }
+    directVideo.src = url.href;
+    directVideo.load();
+    const attempt = directVideo.play();
+    if (attempt && typeof attempt.catch === "function") {
+      attempt.catch(() => showPlayerError("Playback was blocked or the video could not be loaded. Use the video controls to try again, and check that the link is publicly accessible."));
+    }
+  }
   function start(raw) {
     const id = videoId(raw);
-    if (!id || !/^[\w-]{11}$/.test(id)) {
-      error.textContent = "That link doesn't look like a valid YouTube video. Please check it and try again.";
+    const directUrl = directVideoUrl(raw);
+    const validYoutube = id && /^[\w-]{11}$/.test(id);
+    if (!validYoutube && !directUrl) {
+      error.textContent = "Use a valid YouTube link or a direct MP4, WebM, OGV or browser-supported HLS (.m3u8) video URL.";
       return;
     }
     error.textContent = "";
     playerError.classList.add("hidden");
     try { localStorage.setItem("natureclock-video", raw.trim()); } catch (_) {}
-    pendingVideo = id;
     setup.classList.add("hidden");
     theatre.classList.remove("hidden");
+    if (directUrl) {
+      startDirectVideo(directUrl);
+      return;
+    }
+    directVideo.pause();
+    directVideo.removeAttribute("src");
+    directVideo.load();
+    directVideo.classList.add("hidden");
+    $("player").classList.remove("hidden");
+    pendingVideo = id;
     loadApi();
     if (apiReady) createPlayer(id);
   }
@@ -120,6 +158,9 @@
   }
   function closeSettings() { $("settings").classList.add("hidden"); }
   form.addEventListener("submit", e => { e.preventDefault(); start(urlInput.value); });
+  directVideo.addEventListener("error", () => {
+    if (!directVideo.classList.contains("hidden")) showPlayerError("This video link could not be played. Check that it is a direct, publicly accessible media URL and that its format is supported by your browser.");
+  });
   $("settings-toggle").addEventListener("click", () => $("settings").classList.toggle("hidden"));
   $("close-settings").addEventListener("click", closeSettings);
   $("position").addEventListener("change", e => { clock.className = "clock " + e.target.value; saveSettings(); });
@@ -149,6 +190,7 @@
   });
   $("exit").addEventListener("click", () => {
     if (player && player.pauseVideo) player.pauseVideo();
+    directVideo.pause();
     theatre.classList.add("hidden");
     setup.classList.remove("hidden");
     closeSettings();
