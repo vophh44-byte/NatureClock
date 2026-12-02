@@ -128,10 +128,20 @@
   $("colour").addEventListener("input", e => { clock.style.color = e.target.value; saveSettings(); });
   $("show-date").addEventListener("change", e => { $("date").hidden = !e.target.checked; saveSettings(); });
   $("show-seconds").addEventListener("change", () => { tick(); saveSettings(); });
-  $("fullscreen-toggle").addEventListener("click", () => {
-    if (!document.fullscreenElement) $("player-wrap").requestFullscreen?.().catch(() => {});
-    else document.exitFullscreen?.();
-  });
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        const target = $("player-wrap");
+        if (!target.requestFullscreen) throw new Error("Fullscreen is not supported by this browser.");
+        await target.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+    } catch (_) {
+      showPlayerError("Fullscreen could not be opened. Your browser or device may not allow it here.");
+    }
+  }
+  $("fullscreen-toggle").addEventListener("click", () => { void toggleFullscreen(); });
   document.addEventListener("fullscreenchange", () => {
     const active = !!document.fullscreenElement;
     $("fullscreen-toggle").setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
@@ -143,11 +153,17 @@
     setup.classList.remove("hidden");
     closeSettings();
     if (document.fullscreenElement) document.exitFullscreen?.();
+    urlInput.focus();
   });
   $("change-video").addEventListener("click", () => $("exit").click());
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") closeSettings();
-    if (e.key.toLowerCase() === "f" && !theatre.classList.contains("hidden") && !e.target.matches("input,select,textarea,button")) $("fullscreen-toggle").click();
+    const target = e.target;
+    const isEditing = target && (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(target.tagName));
+    if (e.key.toLowerCase() === "f" && !isEditing && !theatre.classList.contains("hidden")) {
+      e.preventDefault();
+      $("fullscreen-toggle").click();
+    }
   });
   try { const saved = localStorage.getItem("natureclock-video"); if (saved) urlInput.value = saved; } catch (_) {}
   applySettings();
