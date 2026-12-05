@@ -59,3 +59,21 @@ body[data-theme="day"] .hud-btn{background:#e7f0e9cc;color:#17241c;border-color:
 /* The floating clock can be repositioned directly by dragging it. */
 .clock.is-dragging{cursor:grabbing;transition:none}
 .clock.custom-position{transform:none}
+
+
+/* Extra clock typography and backdrop presets */
+.clock[data-font="serif"] .time,.clock[data-font="serif"] .date{font-family:Georgia,"Times New Roman",serif}
+.clock[data-font="mono"] .time,.clock[data-font="mono"] .date{font-family:"Courier New",monospace}
+.clock[data-font="rounded"] .time,.clock[data-font="rounded"] .date{font-family:"Trebuchet MS",Arial,sans-serif}
+.clock[data-weight="300"] .time{font-weight:300}
+.clock[data-weight="400"] .time{font-weight:400}
+.clock[data-weight="600"] .time{font-weight:600}
+.clock[data-weight="700"] .time{font-weight:700}
+.clock[data-spacing="wide"] .time{letter-spacing:.14em}
+.clock[data-spacing="wide"] .date{letter-spacing:.3em}
+.clock[data-spacing="tight"] .time{letter-spacing:-.025em}
+.clock[data-spacing="tight"] .date{letter-spacing:.08em}
+.clock[data-backdrop="glass"]{background:#ffffff20;border:1px solid #ffffff35;border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.clock[data-backdrop="dark"]{background:#0008;border-radius:18px;box-shadow:0 8px 35px #0005}
+.clock[data-backdrop="outline"]{border:1px solid #ffffffa0;border-radius:14px;background:#0002}
+.seek-btn{font-size:12px;font-weight:800;letter-spacing:-.04em}
