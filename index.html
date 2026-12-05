@@ -40,6 +40,8 @@
           <div id="date" class="date">MONDAY, JANUARY 1</div>
         </div>
         <div id="hud" class="hud">
+          <button id="skip-back" class="hud-btn seek-btn" type="button" aria-label="Rewind 10 seconds" title="Rewind 10 seconds">−10</button>
+          <button id="skip-forward" class="hud-btn seek-btn" type="button" aria-label="Forward 10 seconds" title="Forward 10 seconds">+10</button>
           <button id="settings-toggle" class="hud-btn" type="button" aria-label="Open settings" title="Settings">⚙</button>
           <button id="extras-toggle" class="hud-btn" type="button" aria-label="Open nature features" title="Nature features">✦</button>
           <button id="fullscreen-toggle" class="hud-btn" type="button" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
@@ -59,6 +61,18 @@
           </label>
           <label>Clock size <input id="size" type="range" min="28" max="110" value="64"></label>
           <label>Text colour <input id="colour" type="color" value="#ffffff"></label>
+          <label>Font style
+            <select id="clock-design-font"><option value="system">Modern</option><option value="serif">Elegant serif</option><option value="mono">Digital monospace</option><option value="rounded">Soft rounded</option></select>
+          </label>
+          <label>Font weight
+            <select id="clock-weight"><option value="300">Light</option><option value="400">Regular</option><option value="600">Semi-bold</option><option value="700">Bold</option></select>
+          </label>
+          <label>Letter spacing
+            <select id="clock-spacing"><option value="normal">Balanced</option><option value="wide">Wide</option><option value="tight">Compact</option></select>
+          </label>
+          <label>Clock background
+            <select id="clock-backdrop"><option value="none">Transparent</option><option value="glass">Frosted glass</option><option value="dark">Soft dark panel</option><option value="outline">Outlined</option></select>
+          </label>
           <label class="check"><input id="show-date" type="checkbox" checked> Show date</label>
           <label class="check"><input id="show-seconds" type="checkbox" checked> Show seconds</label>
           <button id="change-video" class="change-video" type="button">Change video</button>
