@@ -83,3 +83,11 @@ body[data-theme="day"] .hud-btn{background:#e7f0e9cc;color:#17241c;border-color:
 .date{font-size:var(--clock-date-size,15px);color:var(--clock-date-colour,#dce8df);text-shadow:0 1px var(--clock-glow,22px) #000b}
 .clock[data-font="cursive"] .time,.clock[data-font="cursive"] .date{font-family:"Brush Script MT","Segoe Script",cursive}
 .clock[data-font="condensed"] .time,.clock[data-font="condensed"] .date{font-family:"Arial Narrow","Roboto Condensed",sans-serif;font-stretch:condensed}
+
+/* Keep the full appearance editor usable on short screens and phones. */
+.settings{max-height:calc(100dvh - 92px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#789482 transparent}
+.settings-head{position:sticky;top:-18px;z-index:2;padding:8px 0;background:#101713f2}
+.settings input[type=color]{cursor:pointer;border-radius:8px;overflow:hidden}
+.settings input[type=range]{cursor:pointer}
+.clock[data-backdrop="glass"],.clock[data-backdrop="dark"]{background-color:var(--clock-panel-colour,#101713)}
+@media(max-width:600px){.settings{max-height:calc(100dvh - 82px);padding:15px}.settings-head{top:-15px}}
