@@ -8,7 +8,7 @@
 
   const defaults = {
     position: "pos-center", format: "24", size: 64, colour: "#ffffff",
-    showDate: true, showSeconds: true, dragX: null, dragY: null
+    showDate: true, showSeconds: true, font: "system", weight: "300", spacing: "normal", backdrop: "none", dragX: null, dragY: null
   };
   function readSettings() {
     try { return { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; }
@@ -19,6 +19,7 @@
       position: $("position").value, format: $("format").value,
       size: Number($("size").value), colour: $("colour").value,
       showDate: $("show-date").checked, showSeconds: $("show-seconds").checked,
+      font: $("clock-design-font").value, weight: $("clock-weight").value, spacing: $("clock-spacing").value, backdrop: $("clock-backdrop").value,
       dragX: clock.dataset.dragX === undefined ? null : Number(clock.dataset.dragX),
       dragY: clock.dataset.dragY === undefined ? null : Number(clock.dataset.dragY)
     };
@@ -45,6 +46,8 @@
     }
     clock.style.setProperty("--clock-size", $("size").value + "px");
     clock.style.color = $("colour").value;
+    clock.dataset.font = s.font || "system"; clock.dataset.weight = s.weight || "300"; clock.dataset.spacing = s.spacing || "normal"; clock.dataset.backdrop = s.backdrop || "none";
+    $("clock-design-font").value = clock.dataset.font; $("clock-weight").value = clock.dataset.weight; $("clock-spacing").value = clock.dataset.spacing; $("clock-backdrop").value = clock.dataset.backdrop;
     $("date").hidden = !$("show-date").checked;
     tick();
   }
@@ -140,7 +143,7 @@
     player = new YT.Player("player", {
       videoId: id,
       host: "https://www.youtube-nocookie.com",
-      playerVars: { autoplay: 1, controls: 0, rel: 0, modestbranding: 1, iv_load_policy: 3, playsinline: 1, disablekb: 1, fs: 0 },
+      playerVars: { autoplay: 1, controls: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, playsinline: 1, disablekb: 0, fs: 0 },
       events: {
         onReady: (event) => { playerError.classList.add("hidden"); event.target.playVideo(); },
         onError: (event) => {
@@ -185,6 +188,22 @@
   $("colour").addEventListener("input", e => { clock.style.color = e.target.value; saveSettings(); });
   $("show-date").addEventListener("change", e => { $("date").hidden = !e.target.checked; saveSettings(); });
   $("show-seconds").addEventListener("change", () => { tick(); saveSettings(); });
+  ["clock-design-font","clock-weight","clock-spacing","clock-backdrop"].forEach(id => {
+    $(id).addEventListener("change", e => { clock.dataset[id === "clock-design-font" ? "font" : id === "clock-weight" ? "weight" : id === "clock-spacing" ? "spacing" : "backdrop"] = e.target.value; saveSettings(); });
+  });
+  function seekVideo(seconds) {
+    if (player && typeof player.getCurrentTime === "function" && typeof player.seekTo === "function") {
+      const current = Number(player.getCurrentTime()) || 0;
+      const duration = Number(player.getDuration()) || Infinity;
+      player.seekTo(Math.max(0, Math.min(duration, current + seconds)), true);
+      return;
+    }
+    if (directVideo && directVideo.src && Number.isFinite(directVideo.duration)) {
+      directVideo.currentTime = Math.max(0, Math.min(directVideo.duration, directVideo.currentTime + seconds));
+    }
+  }
+  $("skip-back").addEventListener("click", () => seekVideo(-10));
+  $("skip-forward").addEventListener("click", () => seekVideo(10));
   // Drag the floating clock anywhere in the video area with a mouse or touch.
   let dragState = null;
   clock.addEventListener("pointerdown", e => {
