@@ -8,7 +8,7 @@
 
   const defaults = {
     position: "pos-center", format: "24", size: 64, colour: "#ffffff",
-    showDate: true, showSeconds: true, font: "system", weight: "300", spacing: "normal", backdrop: "none", dragX: null, dragY: null
+    showDate: true, showSeconds: true, font: "system", weight: "300", spacing: "normal", backdrop: "none", timeColour: "#ffffff", dateColour: "#dce8df", dateSize: 15, glow: 22, panelColour: "#101713", panelOpacity: 12, dragX: null, dragY: null
   };
   function readSettings() {
     try { return { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; }
@@ -17,7 +17,8 @@
   function saveSettings() {
     const settings = {
       position: $("position").value, format: $("format").value,
-      size: Number($("size").value), colour: $("colour").value,
+      size: Number($("size").value), colour: $("time-colour").value, timeColour: $("time-colour").value, dateColour: $("date-colour").value,
+      dateSize: Number($("date-size").value), glow: Number($("clock-glow-level").value), panelColour: $("panel-colour").value, panelOpacity: Number($("panel-opacity").value),
       showDate: $("show-date").checked, showSeconds: $("show-seconds").checked,
       font: $("clock-design-font").value, weight: $("clock-weight").value, spacing: $("clock-spacing").value, backdrop: $("clock-backdrop").value,
       dragX: clock.dataset.dragX === undefined ? null : Number(clock.dataset.dragX),
@@ -32,6 +33,12 @@
     $("format").value = s.format === "12" ? "12" : "24";
     $("size").value = Math.max(28, Math.min(110, Number(s.size) || defaults.size));
     $("colour").value = /^#[0-9a-f]{6}$/i.test(s.colour) ? s.colour : defaults.colour;
+    $("time-colour").value = /^#[0-9a-f]{6}$/i.test(s.timeColour || s.colour) ? (s.timeColour || s.colour) : "#ffffff";
+    $("date-colour").value = /^#[0-9a-f]{6}$/i.test(s.dateColour) ? s.dateColour : defaults.dateColour;
+    $("date-size").value = Math.max(9, Math.min(30, Number(s.dateSize) || 15));
+    $("clock-glow-level").value = Math.max(0, Math.min(40, Number(s.glow ?? 22)));
+    $("panel-colour").value = /^#[0-9a-f]{6}$/i.test(s.panelColour) ? s.panelColour : defaults.panelColour;
+    $("panel-opacity").value = Math.max(0, Math.min(95, Number(s.panelOpacity ?? 12)));
     $("show-date").checked = s.showDate !== false;
     $("show-seconds").checked = s.showSeconds !== false;
     format = $("format").value;
@@ -45,7 +52,13 @@
       clock.style.right = "auto"; clock.style.bottom = "auto"; clock.style.transform = "none";
     }
     clock.style.setProperty("--clock-size", $("size").value + "px");
-    clock.style.color = $("colour").value;
+    clock.style.setProperty("--clock-date-size", $("date-size").value + "px");
+    clock.style.setProperty("--clock-glow", $("clock-glow-level").value + "px");
+    clock.style.setProperty("--clock-time-colour", $("time-colour").value);
+    clock.style.setProperty("--clock-date-colour", $("date-colour").value);
+    clock.style.setProperty("--clock-panel-colour", $("panel-colour").value);
+    clock.style.setProperty("--clock-panel-opacity", String(Number($("panel-opacity").value) / 100));
+    clock.style.color = $("time-colour").value;
     clock.dataset.font = s.font || "system"; clock.dataset.weight = s.weight || "300"; clock.dataset.spacing = s.spacing || "normal"; clock.dataset.backdrop = s.backdrop || "none";
     $("clock-design-font").value = clock.dataset.font; $("clock-weight").value = clock.dataset.weight; $("clock-spacing").value = clock.dataset.spacing; $("clock-backdrop").value = clock.dataset.backdrop;
     $("date").hidden = !$("show-date").checked;
@@ -185,11 +198,22 @@
   });
   $("format").addEventListener("change", e => { format = e.target.value; tick(); saveSettings(); });
   $("size").addEventListener("input", e => { clock.style.setProperty("--clock-size", e.target.value + "px"); saveSettings(); });
-  $("colour").addEventListener("input", e => { clock.style.color = e.target.value; saveSettings(); });
+  $("colour").addEventListener("input", e => { $("time-colour").value = e.target.value; clock.style.color = e.target.value; clock.style.setProperty("--clock-time-colour", e.target.value); saveSettings(); });
+  $("time-colour").addEventListener("input", e => { clock.style.color = e.target.value; clock.style.setProperty("--clock-time-colour", e.target.value); saveSettings(); });
+  $("date-colour").addEventListener("input", e => { clock.style.setProperty("--clock-date-colour", e.target.value); saveSettings(); });
+  $("date-size").addEventListener("input", e => { clock.style.setProperty("--clock-date-size", e.target.value + "px"); saveSettings(); });
+  $("clock-glow-level").addEventListener("input", e => { clock.style.setProperty("--clock-glow", e.target.value + "px"); saveSettings(); });
+  $("panel-colour").addEventListener("input", e => { clock.style.setProperty("--clock-panel-colour", e.target.value); updateClockPanel(); saveSettings(); });
+  $("panel-opacity").addEventListener("input", e => { clock.style.setProperty("--clock-panel-opacity", String(Number(e.target.value) / 100)); updateClockPanel(); saveSettings(); });
+  function updateClockPanel() {
+    const mode = $("clock-backdrop").value, alpha = Number($("panel-opacity").value) / 100, hex = $("panel-colour").value;
+    const n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    if (mode === "glass" || mode === "dark") clock.style.backgroundColor = "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+  }
   $("show-date").addEventListener("change", e => { $("date").hidden = !e.target.checked; saveSettings(); });
   $("show-seconds").addEventListener("change", () => { tick(); saveSettings(); });
   ["clock-design-font","clock-weight","clock-spacing","clock-backdrop"].forEach(id => {
-    $(id).addEventListener("change", e => { clock.dataset[id === "clock-design-font" ? "font" : id === "clock-weight" ? "weight" : id === "clock-spacing" ? "spacing" : "backdrop"] = e.target.value; saveSettings(); });
+    $(id).addEventListener("change", e => { clock.dataset[id === "clock-design-font" ? "font" : id === "clock-weight" ? "weight" : id === "clock-spacing" ? "spacing" : "backdrop"] = e.target.value; if (id === "clock-backdrop") updateClockPanel(); saveSettings(); });
   });
   function seekVideo(seconds) {
     if (player && typeof player.getCurrentTime === "function" && typeof player.seekTo === "function") {
