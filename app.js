@@ -8,7 +8,7 @@
 
   const defaults = {
     position: "pos-center", format: "24", size: 64, colour: "#ffffff",
-    showDate: true, showSeconds: true
+    showDate: true, showSeconds: true, dragX: null, dragY: null
   };
   function readSettings() {
     try { return { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; }
@@ -18,7 +18,9 @@
     const settings = {
       position: $("position").value, format: $("format").value,
       size: Number($("size").value), colour: $("colour").value,
-      showDate: $("show-date").checked, showSeconds: $("show-seconds").checked
+      showDate: $("show-date").checked, showSeconds: $("show-seconds").checked,
+      dragX: clock.dataset.dragX === undefined ? null : Number(clock.dataset.dragX),
+      dragY: clock.dataset.dragY === undefined ? null : Number(clock.dataset.dragY)
     };
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (_) {}
   }
@@ -33,6 +35,14 @@
     $("show-seconds").checked = s.showSeconds !== false;
     format = $("format").value;
     clock.className = "clock " + $("position").value;
+    if (Number.isFinite(Number(s.dragX)) && Number.isFinite(Number(s.dragY)) && s.dragX !== null && s.dragY !== null) {
+      clock.dataset.dragX = String(Math.max(0, Math.min(100, Number(s.dragX))));
+      clock.dataset.dragY = String(Math.max(0, Math.min(100, Number(s.dragY))));
+      clock.classList.add("custom-position");
+      clock.style.left = clock.dataset.dragX + "%";
+      clock.style.top = clock.dataset.dragY + "%";
+      clock.style.right = "auto"; clock.style.bottom = "auto"; clock.style.transform = "none";
+    }
     clock.style.setProperty("--clock-size", $("size").value + "px");
     clock.style.color = $("colour").value;
     $("date").hidden = !$("show-date").checked;
@@ -164,12 +174,53 @@
   });
   $("settings-toggle").addEventListener("click", () => $("settings").classList.toggle("hidden"));
   $("close-settings").addEventListener("click", closeSettings);
-  $("position").addEventListener("change", e => { clock.className = "clock " + e.target.value; saveSettings(); });
+  $("position").addEventListener("change", e => {
+    delete clock.dataset.dragX; delete clock.dataset.dragY;
+    clock.className = "clock " + e.target.value;
+    ["left","top","right","bottom","transform"].forEach(prop => clock.style.removeProperty(prop));
+    saveSettings();
+  });
   $("format").addEventListener("change", e => { format = e.target.value; tick(); saveSettings(); });
   $("size").addEventListener("input", e => { clock.style.setProperty("--clock-size", e.target.value + "px"); saveSettings(); });
   $("colour").addEventListener("input", e => { clock.style.color = e.target.value; saveSettings(); });
   $("show-date").addEventListener("change", e => { $("date").hidden = !e.target.checked; saveSettings(); });
   $("show-seconds").addEventListener("change", () => { tick(); saveSettings(); });
+  // Drag the floating clock anywhere in the video area with a mouse or touch.
+  let dragState = null;
+  clock.addEventListener("pointerdown", e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const bounds = $("player-wrap").getBoundingClientRect();
+    const rect = clock.getBoundingClientRect();
+    dragState = { offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top, bounds };
+    clock.classList.add("is-dragging", "custom-position");
+    clock.style.left = (rect.left - bounds.left) + "px";
+    clock.style.top = (rect.top - bounds.top) + "px";
+    clock.style.right = "auto"; clock.style.bottom = "auto"; clock.style.transform = "none";
+    clock.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  clock.addEventListener("pointermove", e => {
+    if (!dragState) return;
+    const maxX = Math.max(0, dragState.bounds.width - clock.offsetWidth);
+    const maxY = Math.max(0, dragState.bounds.height - clock.offsetHeight);
+    const x = Math.max(0, Math.min(maxX, e.clientX - dragState.bounds.left - dragState.offsetX));
+    const y = Math.max(0, Math.min(maxY, e.clientY - dragState.bounds.top - dragState.offsetY));
+    clock.style.left = x + "px"; clock.style.top = y + "px";
+  });
+  function finishClockDrag() {
+    if (!dragState) return;
+    const bounds = $("player-wrap").getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, parseFloat(clock.style.left) / Math.max(1, bounds.width) * 100));
+    const y = Math.max(0, Math.min(100, parseFloat(clock.style.top) / Math.max(1, bounds.height) * 100));
+    clock.dataset.dragX = String(x); clock.dataset.dragY = String(y);
+    clock.style.left = x + "%"; clock.style.top = y + "%";
+    clock.classList.remove("is-dragging");
+    dragState = null;
+    saveSettings();
+  }
+  clock.addEventListener("pointerup", finishClockDrag);
+  clock.addEventListener("pointercancel", finishClockDrag);
+
   async function toggleFullscreen() {
     try {
       if (!document.fullscreenElement) {
