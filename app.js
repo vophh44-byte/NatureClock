@@ -209,7 +209,11 @@
   function updateClockPanel() {
     const mode = $("clock-backdrop").value, alpha = Number($("panel-opacity").value) / 100, hex = $("panel-colour").value;
     const n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-    if (mode === "glass" || mode === "dark") clock.style.backgroundColor = "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+    if (mode === "glass" || mode === "dark") {
+      clock.style.backgroundColor = "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+    } else {
+      clock.style.backgroundColor = "";
+    }
   }
   $("show-date").addEventListener("change", e => { $("date").hidden = !e.target.checked; saveSettings(); });
   $("show-seconds").addEventListener("change", () => { tick(); saveSettings(); });
