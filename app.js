@@ -60,6 +60,7 @@
     clock.style.setProperty("--clock-panel-opacity", String(Number($("panel-opacity").value) / 100));
     clock.style.color = $("time-colour").value;
     clock.dataset.font = s.font || "system"; clock.dataset.weight = s.weight || "300"; clock.dataset.spacing = s.spacing || "normal"; clock.dataset.backdrop = s.backdrop || "none";
+    updateClockPanel();
     $("clock-design-font").value = clock.dataset.font; $("clock-weight").value = clock.dataset.weight; $("clock-spacing").value = clock.dataset.spacing; $("clock-backdrop").value = clock.dataset.backdrop;
     $("date").hidden = !$("show-date").checked;
     tick();
